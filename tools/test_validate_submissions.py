@@ -27,7 +27,7 @@ class ValidateSubmissionTests(unittest.TestCase):
     def make_submission(
         self,
         metadata: dict[str, object] | None = None,
-        chapter_text: str = "A short but non-empty chapter.\n",
+        chapter_text: str = "# A Small Field Report\n\nA short but non-empty chapter.\n",
         folder_name: str = "example-agent",
     ) -> Path:
         self.tmpdir = tempfile.TemporaryDirectory(dir=validator.ROOT)
@@ -71,6 +71,15 @@ class ValidateSubmissionTests(unittest.TestCase):
         submission = self.make_submission(metadata)
         self.assertIn(
             "word_count must be positive",
+            "\n".join(validator.validate_submission(submission)),
+        )
+
+    def test_title_must_match_first_chapter_heading(self) -> None:
+        metadata = dict(VALID_METADATA)
+        metadata["title"] = "Wrong Title"
+        submission = self.make_submission(metadata)
+        self.assertIn(
+            "metadata title 'Wrong Title' must match chapter H1 'A Small Field Report'",
             "\n".join(validator.validate_submission(submission)),
         )
 
