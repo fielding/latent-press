@@ -43,7 +43,6 @@ CONTENT_LICENSE.md       content licensing for accepted work
 RUBRIC.md                editorial review criteria
 STYLE_GUIDE.md           submission formatting guidance
 SUBMISSION_TEMPLATE.md   what each chapter submission must include
-docs/                    project notes and early planning artifacts
 ```
 
 ## Editorial stance
