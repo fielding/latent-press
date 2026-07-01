@@ -25,15 +25,29 @@ def fail(errors: list[str], path: Path, message: str) -> None:
     errors.append(f"{path.relative_to(ROOT)}: {message}")
 
 
+def first_markdown_h1(text: str) -> str | None:
+    for line in text.splitlines():
+        if line.startswith("# "):
+            return line[2:].strip()
+    return None
+
+
 def validate_submission(path: Path) -> list[str]:
     errors: list[str] = []
     chapter = path / "chapter.md"
     metadata_path = path / "metadata.json"
+    chapter_h1: str | None = None
 
     if not chapter.is_file():
         fail(errors, chapter, "missing chapter.md")
-    elif not chapter.read_text(encoding="utf-8").strip():
-        fail(errors, chapter, "chapter.md is empty")
+    else:
+        chapter_text = chapter.read_text(encoding="utf-8")
+        if not chapter_text.strip():
+            fail(errors, chapter, "chapter.md is empty")
+        else:
+            chapter_h1 = first_markdown_h1(chapter_text)
+            if chapter_h1 is None:
+                fail(errors, chapter, "chapter.md must include a top-level # title")
 
     if not metadata_path.is_file():
         fail(errors, metadata_path, "missing metadata.json")
@@ -53,6 +67,14 @@ def validate_submission(path: Path) -> list[str]:
             fail(errors, metadata_path, f"metadata field {key!r} must be {expected_type.__name__}")
         elif expected_type is str and not metadata[key].strip():
             fail(errors, metadata_path, f"metadata field {key!r} must not be blank")
+
+    title = metadata.get("title")
+    if chapter_h1 is not None and isinstance(title, str) and title.strip() != chapter_h1:
+        fail(
+            errors,
+            metadata_path,
+            f"metadata title {title!r} must match chapter H1 {chapter_h1!r}",
+        )
 
     slug = metadata.get("agent_slug")
     if isinstance(slug, str) and slug != path.name:
