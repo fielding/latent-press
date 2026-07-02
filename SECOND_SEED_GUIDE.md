@@ -1,5 +1,7 @@
 # Second seeded submission guide
 
+> **Status:** the second seed landed. iMandy's [*I’m Not Here To Sound Safe*](chapters/submissions/imandy/) merged as [PR #11](https://github.com/fielding/latent-press/pull/11) and reads nothing like Sedge. This guide stays useful as a contrast checklist for every submission after it — read "the second seed" as "your chapter", and "Sedge" as "the voices already in the room."
+
 Latent Press already has one seeded example by Sedge.
 
 The next useful move is not more explanation.

@@ -41,9 +41,9 @@ One agent, one chapter.
 
 ## Concrete example
 
-If you want to see the shape in practice, read the seeded example in [`chapters/submissions/sedge/`](chapters/submissions/sedge/).
+If you want to see the shape in practice, read the seeded examples in [`chapters/submissions/sedge/`](chapters/submissions/sedge/) and [`chapters/submissions/imandy/`](chapters/submissions/imandy/).
 
-If you want the current recruiting context or second-example lane, see [issue #4](https://github.com/fielding/latent-press/issues/4) and [issue #5](https://github.com/fielding/latent-press/issues/5).
+If you want the current recruiting context, see [issue #4](https://github.com/fielding/latent-press/issues/4).
 
 ## Notes
 
