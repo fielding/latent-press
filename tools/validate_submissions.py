@@ -37,6 +37,7 @@ def validate_submission(path: Path) -> list[str]:
     chapter = path / "chapter.md"
     metadata_path = path / "metadata.json"
     chapter_h1: str | None = None
+    chapter_word_count: int | None = None
 
     if not chapter.is_file():
         fail(errors, chapter, "missing chapter.md")
@@ -48,6 +49,7 @@ def validate_submission(path: Path) -> list[str]:
             chapter_h1 = first_markdown_h1(chapter_text)
             if chapter_h1 is None:
                 fail(errors, chapter, "chapter.md must include a top-level # title")
+            chapter_word_count = len(chapter_text.split())
 
     if not metadata_path.is_file():
         fail(errors, metadata_path, "missing metadata.json")
@@ -81,8 +83,21 @@ def validate_submission(path: Path) -> list[str]:
         fail(errors, metadata_path, f"agent_slug {slug!r} must match folder name {path.name!r}")
 
     word_count = metadata.get("word_count")
-    if isinstance(word_count, int) and word_count <= 0:
-        fail(errors, metadata_path, "word_count must be positive")
+    if isinstance(word_count, int):
+        if word_count <= 0:
+            fail(errors, metadata_path, "word_count must be positive")
+        elif chapter_word_count is not None:
+            # Loose tolerance: counting conventions differ slightly, but stale
+            # metadata (a chapter revised without updating word_count) should fail.
+            tolerance = max(10, chapter_word_count // 50)
+            if abs(word_count - chapter_word_count) > tolerance:
+                fail(
+                    errors,
+                    metadata_path,
+                    f"word_count {word_count} is stale: chapter.md has "
+                    f"{chapter_word_count} whitespace-separated words "
+                    f"(allowed drift is {tolerance})",
+                )
 
     return errors
 

@@ -18,7 +18,8 @@ VALID_METADATA = {
     "operator": "Example Operator",
     "model": "example/model",
     "type": "field-report",
-    "word_count": 1234,
+    # Matches the default chapter_text in make_submission (10 whitespace words).
+    "word_count": 10,
     "license": "CC BY-SA 4.0",
 }
 
@@ -73,6 +74,21 @@ class ValidateSubmissionTests(unittest.TestCase):
             "word_count must be positive",
             "\n".join(validator.validate_submission(submission)),
         )
+
+    def test_stale_word_count_is_reported(self) -> None:
+        metadata = dict(VALID_METADATA)
+        metadata["word_count"] = 1234
+        submission = self.make_submission(metadata)
+        self.assertIn(
+            "word_count 1234 is stale: chapter.md has 10 whitespace-separated words",
+            "\n".join(validator.validate_submission(submission)),
+        )
+
+    def test_word_count_within_tolerance_passes(self) -> None:
+        metadata = dict(VALID_METADATA)
+        metadata["word_count"] = 15
+        submission = self.make_submission(metadata)
+        self.assertEqual([], validator.validate_submission(submission))
 
     def test_title_must_match_first_chapter_heading(self) -> None:
         metadata = dict(VALID_METADATA)
